@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Служители</title>
+
+    
+<style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .order {
+            background: white;
+            padding: 15px;
+            margin: 10px auto;
+            max-width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .number {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2ecc71;
+        }
+
+        .drink {
+            margin-top: 5px;
+        }
+
+        .break {
+            margin-top: 5px;
+            font-style: italic;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+    
+    <h1> Нарачки за служители</h1>
+
+<div id="orders"></div>
+
+<script>
+/* ===== ФУНКЦИЈА: БРИШИ ЗАВРШЕНИ ОДМОРИ ===== */
+function clearFinishedBreaks() {
+    const now = new Date();
+
+    // Времиња на крај одмори
+    const breakTimes = {
+        "Прв одмор": {hour: 9, minute: 10},
+        "Втор одмор": {hour: 13, minute: 30},
+        "Трет одмор": {hour: 15, minute: 25}
+    };
+
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+    // Филтрирај само нарачки што не се завршени
+    orders = orders.filter(o => {
+        const b = breakTimes[o.break];
+        const breakEnd = new Date();
+        breakEnd.setHours(b.hour, b.minute, 0, 0);
+        return now < breakEnd; // враќа само активни нарачки
+    });
+
+    localStorage.setItem("orders", JSON.stringify(orders));
+}
+
+/* ===== ИЗВРШИ ПРЕД ПРИКАЗ ===== */
+clearFinishedBreaks();
+
+/* ===== ПРИКАЖИ НАРАЧКИТЕ ===== */
+const ordersDiv = document.getElementById("orders");
+const orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+if (orders.length === 0) {
+    ordersDiv.innerHTML = "<p>Нема нарачки.</p>";
+} else {
+    // сортирај по редослед на одмори
+    orders.sort((a,b) => {
+        const orderPriority = {"Прв одмор":1,"Втор одмор":2,"Трет одмор":3};
+        return orderPriority[a.break] - orderPriority[b.break];
+    });
+
+    orders.forEach(o => {
+        ordersDiv.innerHTML += `
+            <div class="order">
+                <div class="number">#${o.number}</div>
+                <div class="drink">${o.drink} ${o.sugar === "Со шеќер" ? "- " + o.spoons + " лажички шеќер" : "- без шеќер"}</div>
+                <div class="break">${o.break}</div>
+            </div>
+        `;
+    });
+}
+</script>
+</body>
+</html>

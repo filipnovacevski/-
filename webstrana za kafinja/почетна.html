@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Почетна</title>...
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    
+
+
+<header>
+    <h1> Кафе Пауза</h1>
+    <p>Нарачка на пијалоци за професори на големи одмори</p>
+</header>
+
+<div class="info">
+    🕒 Нарачувањето е возможно 20 минути пред почетокот на одморот
+</div>
+<div class="breaks">
+
+    <div class="card" id="break1">
+        <h2> Прв одмор</h2>
+        <p>08:50 – 09:10</p>
+        <div class="status" id="status1"></div>
+<button id="btn1">Нарачај</button>
+    </div>
+
+    <div class="card" id="break2">
+        <h2> Втор одмор</h2>
+        <p>13:15 – 13:30</p>
+        <div class="status" id="status2"></div>
+        <button id="btn2">Нарачај</button>
+    </div>
+
+    <div class="card" id="break3">
+        <h2> Трет одмор</h2>
+        <p>15:05 – 15:25</p>
+        <div class="status" id="status3"></div>
+        <button id="btn3">Нарачај</button>
+    </div>
+
+</div>
+
+     <a href="sluziteli.html" class="sluziteli">Служители</a>
+<script>
+    function checkBreak(breakHour, breakMinute, statusId, btnId, page) {
+        const now = new Date();
+        const breakTime = new Date();
+
+        breakTime.setHours(breakHour);
+        breakTime.setMinutes(breakMinute);
+        breakTime.setSeconds(0);
+
+        const diff = (breakTime - now) / 60000; // разлика во минути
+
+        const status = document.getElementById(statusId);
+        const btn = document.getElementById(btnId);
+
+        if (diff <= 20 && diff > 0) {
+            status.textContent = "⏳ Нарачка отворена";
+            status.className = "status open";
+            btn.className = "btn-open";
+            btn.disabled = false;
+
+            //  кога е отворено – оди на страна за нарачка
+            btn.onclick = function () {
+                window.location.href = page;
+            };
+
+        } else {
+            status.textContent = "🔒 Затворено";
+            status.className = "status closed";
+            btn.className = "btn-closed";
+            btn.disabled = true;
+
+            //  кога е затворено – нема кликање
+            btn.onclick = null;
+        }
+    }
+
+    function update() {
+        checkBreak(8, 50, "status1", "btn1", "prvodmor.html");
+        checkBreak(13, 15, "status2", "btn2", "vtorodmor.html");
+        checkBreak(15, 5, "status3", "btn3", "tretodmor.html");
+    }
+
+    update();
+    setInterval(update, 30000);
+</script>
+
+    
+</body>
+</html>
